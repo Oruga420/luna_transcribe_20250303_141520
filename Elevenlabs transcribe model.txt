@@ -1,0 +1,150 @@
+ENDPOINTS
+Speech to Text
+Create transcript
+POST
+
+
+https://api.elevenlabs.io
+/v1/speech-to-text
+Transcribe an audio or video file.
+
+Request
+This endpoint expects a multipart form containing a file.
+model_id
+string
+Required
+The ID of the model to use for transcription, currently only ‘scribe_v1’ is available.
+
+file
+file
+Required
+language_code
+string
+Optional
+An ISO-639-1 or ISO-639-3 language_code corresponding to the language of the audio file. Can sometimes improve transcription performance if known beforehand. Defaults to null, in this case the language is predicted automatically.
+
+tag_audio_events
+boolean
+Optional
+Defaults to true
+Whether to tag audio events like (laughter), (footsteps), etc. in the transcription.
+
+num_speakers
+integer
+Optional
+>=1
+<=32
+The maximum amount of speakers talking in the uploaded file. Can help with predicting who speaks when. The maximum amount of speakers that can be predicted is 32. Defaults to null, in this case the amount of speakers is set to the maximum value the model supports.
+
+timestamps_granularity
+enum
+Optional
+Defaults to word
+The granularity of the timestamps in the transcription. ‘word’ provides word-level timestamps and ‘character’ provides character-level timestamps per word.
+
+Allowed values:
+none
+word
+character
+diarize
+boolean
+Optional
+Defaults to false
+Whether to annotate which speaker is currently talking in the uploaded file. Enabling this will limit the maximum duration of your inputs to 8 minutes.
+
+Response
+Successful Response
+
+language_code
+string
+The detected language code (e.g. ‘eng’ for English).
+
+language_probability
+double
+The confidence score of the language detection (0 to 1).
+
+text
+string
+The raw text of the transcription.
+
+words
+list of objects
+List of words with their timing information.
+
+
+Show 6 properties
+Errors
+
+422
+Speech to Text Convert Request Unprocessable Entity Error
+POST
+
+/v1/speech-to-text
+
+Python
+
+from elevenlabs import ElevenLabs
+client = ElevenLabs(
+    api_key="YOUR_API_KEY",
+)
+client.speech_to_text.convert(
+    model_id="model_id",
+)
+
+Try it
+
+200
+Successful
+
+{
+  "language_code": "en",
+  "language_probability": 0.98,
+  "text": "Hello world!",
+  "words": [
+    {
+      "text": "Hello",
+      "type": "word",
+      "start": 0,
+      "end": 0.5,
+      "speaker_id": "speaker_1",
+      "characters": [
+        {
+          "text": "text",
+          "start": 0,
+          "end": 0.1
+        }
+      ]
+    },
+    {
+      "text": " ",
+      "type": "spacing",
+      "start": 0.5,
+      "end": 0.5,
+      "speaker_id": "speaker_1",
+      "characters": [
+        {
+          "text": "text",
+          "start": 0,
+          "end": 0.1
+        }
+      ]
+    },
+    {
+      "text": "world!",
+      "type": "word",
+      "start": 0.5,
+      "end": 1.2,
+      "speaker_id": "speaker_1",
+      "characters": [
+        {
+          "text": "text",
+          "start": 0,
+          "end": 0.1
+        }
+      ]
+    }
+  ]
+}
+Built with
+
+
